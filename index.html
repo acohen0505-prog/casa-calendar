@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>לוח קאסה</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="לוח קאסה">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<meta name="color-scheme" content="light">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1796977066">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1796977066">
+<link rel="manifest" href="manifest.webmanifest?v=1796977066">
+<style>
+:root{--ink:#1f1f1f;--mute:#6b7280;--line:#d9dde3;--green:#a8d5a2;--red:#e07070;--redS:#c62828;--orange:#f0c14b;--teal:#0f766e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{padding:10px 14px 6px;flex:none}
+h1{margin:0;font-size:20px;line-height:1.2}
+.upd{margin-top:2px;font-size:12px;color:var(--mute)}
+.note{margin-top:4px;font-size:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:#f6f7f9;border-radius:8px;padding:6px 12px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--mute)}
+.legend2{margin-top:6px;font-size:11px;line-height:1.4;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--line);vertical-align:-1px;margin-inline-end:4px}
+#wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+th,td{border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;padding:4px 3px;font-size:12px;line-height:1.25;width:80px;min-width:80px;height:54px;background:#fff}
+thead th{position:sticky;top:0;z-index:3;height:auto;background:#fff}
+thead tr.m th{top:0;font-size:12px;font-weight:600;background:#eef1f4;text-align:start;padding:3px 8px;height:auto}
+thead tr.d th{top:22px}
+th.lab{position:sticky;right:0;z-index:4;width:78px;min-width:78px;font-weight:600;font-size:13px;background:#fff;border-inline-start:0;border-inline-end:1px solid var(--line);text-align:start;padding:4px 8px}
+thead th.lab{z-index:5}
+.dow{color:var(--mute);font-size:11px;font-weight:400}
+.dn{font-weight:600;font-size:14px}
+th.today,td.today{box-shadow:inset 0 0 0 2px #111}
+td .l{font-weight:500}
+td .p{font-size:10px;margin-top:2px;opacity:.8;overflow-wrap:anywhere}
+td.booked{background:var(--green)}
+td.aptblocked{background:var(--red)}
+td.danger{background:var(--redS);color:#fff}
+td.approved{background:var(--orange)}
+td.open{color:var(--ink)}
+td.open .p{opacity:1;font-size:12px;margin-top:3px}
+td.open .l{font-size:12px}
+td.closed,td.unknown,td.nolisting{color:#9aa0a8}
+td.closed .l,td.unknown .l,td.nolisting .l{font-weight:400}
+#empty{padding:20px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>לוח קאסה</h1>
+  <div class="upd">עודכן: 11 בדצמבר 2026, 10:17 (שעון ישראל)</div>
+  
+  <div class="bar">
+    <button id="go" type="button">להיום</button>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>הזמנה</span>
+      <span><i style="background:var(--red)"></i>סגור · דירה מלאה</span>
+      <span><i style="background:var(--redS)"></i>דאבל בוקינג</span>
+      <span><i style="background:var(--orange)"></i>פתוח באישור</span>
+    </div>
+  </div>
+  <div class="legend2">בוקינג / איירבנב ₪ = הכנסה משוערת נטו ללילה, לאורח אחד, בלי ניקיון (בוקינג אחרי עמלה ≈17.5%, איירבנב אחרי עמלת מארח 15.5%). ? = מחיר לא ידוע · 🔒 = סגור בפלטפורמה (🔒 סגור = סגור בשתיהן) · אין = אין מודעה.</div>
+</header>
+<div id="wrap"><table id="t"></table><div id="empty" hidden></div></div>
+<script>
+var D = {"PRICING":{"AIRBNB_FEE":0.155,"BOOKING_FEE":0.175,"AIRBNB_BASE":{"r1":400,"r2":200,"r3":148,"r5":170,"r7":55},"AIRBNB_SPECIAL":{"2026-12-05":{"apt":3000,"r4":200},"2026-12-06":{"apt":2500,"r4":200},"2026-12-07":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-08":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-09":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-10":{"apt":3000,"r5":119,"r4":80,"r3":120,"r6":145},"2026-12-11":{"apt":3000,"r4":160,"r3":118,"r6":144},"2026-12-12":{"apt":3000,"r4":200,"r6":142},"2026-12-13":{"apt":2500,"r4":200,"r6":141},"2026-12-14":{"apt":2500,"r4":200,"r6":139},"2026-12-15":{"apt":2500,"r4":200,"r6":138},"2026-12-16":{"apt":2500,"r4":200,"r6":136},"2026-12-17":{"apt":2500,"r4":200,"r6":135},"2026-12-18":{"apt":3000,"r4":200},"2026-12-19":{"apt":3000,"r4":200},"2026-12-20":{"apt":2500,"r4":200,"r6":130},"2026-12-21":{"apt":2500,"r4":200,"r6":129},"2026-12-22":{"apt":2500,"r4":200,"r6":127},"2026-12-23":{"apt":2500,"r4":200,"r6":126},"2026-12-24":{"apt":2500,"r4":200,"r6":124},"2026-12-25":{"apt":3000,"r4":200,"r6":123},"2026-12-26":{"apt":3000,"r4":200,"r6":121},"2026-12-27":{"apt":2500,"r4":200},"2026-12-28":{"apt":2500,"r4":200},"2026-12-29":{"apt":2500,"r4":200,"r6":117},"2026-12-30":{"apt":2500,"r4":200},"2026-12-31":{"apt":2500,"r4":200,"r6":114},"2027-01-01":{"apt":3000,"r4":165},"2027-01-02":{"apt":3000,"r4":165},"2027-01-03":{"apt":2500,"r4":165},"2027-01-04":{"apt":2500,"r4":165},"2027-01-05":{"apt":2500,"r4":165},"2027-01-06":{"apt":2500,"r4":165},"2027-01-07":{"apt":2500,"r4":165},"2027-01-08":{"apt":3000,"r4":165},"2027-01-09":{"apt":3000,"r4":165},"2027-01-10":{"apt":2500,"r4":165},"2027-01-11":{"apt":2500,"r4":165},"2027-01-12":{"apt":2500,"r4":165},"2027-01-13":{"apt":2500,"r4":165},"2027-01-14":{"apt":2500,"r4":165},"2027-01-15":{"apt":3000,"r4":165},"2027-01-16":{"apt":3000,"r4":165},"2027-01-17":{"apt":2500,"r4":165},"2027-01-18":{"apt":2500,"r4":165},"2027-01-19":{"apt":2500,"r4":165},"2027-01-20":{"apt":2500,"r4":165},"2027-01-21":{"apt":2500,"r4":165},"2027-01-22":{"apt":3000,"r4":165},"2027-01-23":{"apt":3000,"r4":165},"2027-01-24":{"apt":2500,"r4":165},"2027-01-25":{"apt":2500,"r4":165},"2027-01-26":{"apt":2500,"r4":165},"2027-01-27":{"apt":2500,"r4":165},"2027-01-28":{"apt":2500,"r4":165},"2027-01-29":{"apt":3000,"r4":165},"2027-01-30":{"apt":3000,"r4":165},"2027-01-31":{"apt":2500,"r4":165},"2027-02-01":{"apt":2500,"r4":165},"2027-02-02":{"apt":2500,"r4":165},"2027-02-03":{"apt":2500,"r4":165},"2027-02-04":{"apt":2500,"r4":165},"2027-02-05":{"apt":3000,"r4":165},"2027-02-06":{"apt":3000,"r4":165}},"AIRBNB_UNAV":{"apt":["2026-12-08","2026-12-09","2026-12-17","2026-12-18","2026-12-19","2026-12-25","2026-12-27","2026-12-28","2026-12-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"],"r4":["2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"],"r6":["2026-12-08","2026-12-09","2026-12-18","2026-12-19","2026-12-27","2026-12-28","2026-12-30","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"]},"AIRBNB_NO_LISTING":["r8","r9"],"BOOKING_BASE":{"r2":200,"r3":600,"r4":450},"BOOKING_NOT_LIVE":["r1","r5","r6"],"BOOKING_NO_LISTING":["r7","r8","r9"],"BOOKING_APT_PRICE":{},"BOOKING_APT_CLOSED":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-26"],"BOOKING_SPECIAL":{"2026-12-10":{"r3":180,"r4":180},"2026-12-11":{"r3":180,"r4":180}},"BOOKING_UNAV":{"r4":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31"]}},"RANGE_START":"2026-12-11","RANGE_END":"2027-02-06","VERIFIED_UNTIL":"2026-12-31","NOTE":"","UNITS":[{"id":"r1","label":"חדר 1"},{"id":"r2","label":"חדר 2"},{"id":"r3","label":"חדר 3"},{"id":"r4","label":"חדר 4"},{"id":"r5","label":"חדר 5"},{"id":"r6","label":"חדר 6"},{"id":"r7","label":"חדר 7"},{"id":"r8","label":"חדר 8"},{"id":"r9","label":"חדר 9"},{"id":"apt","label":"הדירה כולה"}],"ROOM_BOOKINGS":{"2026-12-07":{"r6":{"name":"James מיכייב","platform":"איירבנב"},"r2":{"name":"אוריאל קצבורג","platform":"וואטסאפ · הזמנה ישירה"}},"2026-12-08":{"r6":{"name":"James מיכייב","platform":"איירבנב"}},"2026-12-09":{"r6":{"name":"James מיכייב","platform":"איירבנב"}},"2026-12-10":{"r6":{"name":"James מיכייב","platform":"איירבנב"},"r5":{"name":"חיים יוסף","platform":"איירבנב"}},"2026-12-11":{"r6":{"name":"James מיכייב","platform":"איירבנב"},"r3":{"name":"Manish Basnet","platform":"בוקינג"},"r5":{"name":"Sagar Rai","platform":"איירבנב"},"r4":{"name":"Aleksei Zaruba","platform":"בוקינג"}},"2026-12-12":{"r6":{"name":"James מיכייב","platform":"איירבנב"}},"2026-12-13":{"r6":{"name":"James מיכייב","platform":"איירבנב"}},"2026-12-17":{"r2":{"name":"מיכאל רוזנפלד","platform":"בוקינג"}},"2026-12-25":{"r4":{"name":"אנוז","platform":"איירבנב · לבדוק – ייתכן כפילות"},"r5":{"name":"אנוז","platform":"איירבנב"}},"2027-01-31":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-01":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-02":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-03":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-04":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-05":{"r2":{"name":"פיוטר","platform":"בוקינג"}},"2027-02-06":{"r2":{"name":"פיוטר","platform":"בוקינג"}}},"APT_NIGHTS":{"2026-12-18":{"name":"אסיר","platform":"וואטסאפ"},"2026-12-19":{"name":"אסיר","platform":"וואטסאפ"},"2026-12-27":{"name":"רועי שוורץ","platform":"כניסה מוקדמת"},"2026-12-28":{"name":"רועי שוורץ","platform":"איירבנב"},"2026-12-30":{"name":"gefei qu","platform":"בוקינג"}},"BAR_WOMAN":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-24","2027-01-25","2027-01-26","2027-01-27"],"BAR_MAN":["2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28"],"DEC_OPEN":{"apt":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29","2026-12-31"],"r1":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r2":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-31"],"r3":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r4":["2026-12-05","2026-12-11","2026-12-12","2026-12-26"],"r5":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29","2026-12-31"],"r6":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r7":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"]},"BAR_MAN_GUEST":{"name":"בר גבר","platform":"וואטסאפ"},"BAR_WOMAN_GUEST":{"name":"בר","platform":"וואטסאפ"},"R2_BOOKING_BLOCK":["2026-12-05","2026-12-11","2026-12-12","2026-12-25","2026-12-26","2026-12-29"],"R9_OPEN":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12"],"APT_PRICE_LINE":{"2026-12-05":"איירבנב ₪3,000 · בוקינג סגור","2026-12-06":"איירבנב ₪3,000 · בוקינג סגור","2026-12-07":"איירבנב ₪3,000 · בוקינג סגור","2026-12-08":"איירבנב ₪3,000 · בוקינג סגור","2026-12-09":"איירבנב ₪3,000 · בוקינג סגור","2026-12-10":"איירבנב ₪3,000 · בוקינג סגור","2026-12-11":"איירבנב ₪3,000 · בוקינג סגור","2026-12-12":"איירבנב ₪3,000 · בוקינג סגור"}};
+var VERSION = "1796977066";
+var DOW = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+var MON = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+function pd(s){var a=s.split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]));}
+function iso(d){return d.toISOString().slice(0,10);}
+function add(s,n){var d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);}
+function today(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function set(a){var o={};(a||[]).forEach(function(x){o[x]=1;});return o;}
+var BW=set(D.BAR_WOMAN),BM=set(D.BAR_MAN),R2B=set(D.R2_BOOKING_BLOCK),R9=set(D.R9_OPEN);
+var OPEN={};Object.keys(D.DEC_OPEN).forEach(function(k){OPEN[k]=set(D.DEC_OPEN[k]);});
+function wouldBeOpen(u,d){
+  if(u==="r8")return false;
+  if(u==="r9")return !!R9[d];
+  if(d<=D.VERIFIED_UNTIL)return !!(OPEN[u]&&OPEN[u][d]);
+  return false;
+}
+function guest(g){return {s:"booked",l:g.name,p:g.platform};}
+var P=D.PRICING,BLIVE_NO=set(P.BOOKING_NOT_LIVE),BNONE=set(P.BOOKING_NO_LISTING),BAPTC=set(P.BOOKING_APT_CLOSED);
+var BUNAV={};Object.keys(P.BOOKING_UNAV||{}).forEach(function(k){BUNAV[k]=set(P.BOOKING_UNAV[k]);});
+function bUnav(u,d){return !!(BUNAV[u]&&BUNAV[u][d]);}
+function net(p,f){return Math.round(p*(1-f));}
+var AUNAV={},ANONE=set(P.AIRBNB_NO_LISTING);
+Object.keys(P.AIRBNB_UNAV||{}).forEach(function(k){AUNAV[k]=set(P.AIRBNB_UNAV[k]);});
+function bClosed(u,d){
+  if(BNONE[u]||BLIVE_NO[u])return true;
+  if(u==="apt")return !!(BAPTC[d]||BW[d]||BM[d]);
+  return !P.BOOKING_BASE[u]||bUnav(u,d);
+}
+function aClosed(u,d){return !!(AUNAV[u]&&AUNAV[u][d]);}
+function lines(u,d){
+  var b,a,p;
+  if(BNONE[u])b="בוקינג אין";
+  else if(BLIVE_NO[u])b="בוקינג 🔒";
+  else if(u==="apt"){
+    if(BAPTC[d]||BW[d]||BM[d])b="בוקינג 🔒";
+    else{p=P.BOOKING_APT_PRICE[d];b=p?"בוקינג ₪"+net(p,P.BOOKING_FEE):"בוקינג ?";}
+  }else if(bUnav(u,d)){b="בוקינג 🔒";}
+  else{p=(P.BOOKING_SPECIAL&&P.BOOKING_SPECIAL[d]&&P.BOOKING_SPECIAL[d][u])||P.BOOKING_BASE[u];b=p?"בוקינג ₪"+net(p,P.BOOKING_FEE):"בוקינג ?";}
+  if(ANONE[u])a="איירבנב אין";
+  else if(aClosed(u,d))a="איירבנב 🔒";
+  else{p=(P.AIRBNB_SPECIAL[d]&&P.AIRBNB_SPECIAL[d][u])||P.AIRBNB_BASE[u];a=p?"איירבנב ₪"+net(p,P.AIRBNB_FEE):"איירבנב ?";}
+  return {b:b,a:a};
+}
+function closedCell(u,d){
+  var ln=lines(u,d);
+  if(ANONE[u])return {s:"closed",l:LOCK};
+  var bc=bClosed(u,d),ac=aClosed(u,d);
+  if(bc&&ac)return {s:"closed",l:LOCK};
+  return {s:"open",l:ln.b,p:ln.a};
+}
+var LOCK="🔒 סגור";
+function cell(u,d){
+  if(d<D.RANGE_START||d>D.RANGE_END)return null;
+  var apt=D.APT_NIGHTS[d];
+  if(apt){
+    if(u==="apt")return guest(apt);
+    if(wouldBeOpen(u,d))return {s:"danger",l:"פתוח! דאבל בוקינג"};
+    if(u==="r8")return {s:"aptblocked",l:"אין מודעה"};
+    if(u==="r9")return {s:"aptblocked",l:"לא אומת"};
+    return {s:"aptblocked",l:"סגור · דירה מלאה"};
+  }
+  var rb=D.ROOM_BOOKINGS[d];
+  if(rb&&rb[u])return guest(rb[u]);
+  if(u==="r4"&&BW[d])return guest(D.BAR_WOMAN_GUEST);
+  if(u==="r6"&&BM[d])return guest(D.BAR_MAN_GUEST);
+  if(u==="apt"){
+    var other=!!rb||!!BM[d],barW=!!BW[d],any=barW||other,ln=lines("apt",d);
+    var aptOpen=!aClosed("apt",d);
+    if(any&&aptOpen){
+      if(barW&&!other)return {s:"approved",l:ln.b,p:ln.a+" · באישורך"};
+      return {s:"danger",l:"סכנת דאבל בוקינג",p:ln.b+" · "+ln.a};
+    }
+    if(rb&&(d<=D.VERIFIED_UNTIL||aClosed("apt",d)))return {s:"closed",l:LOCK,p:d==="2026-12-25"?"איירבנב ובבוקינג":undefined};
+  }
+  if(u==="r8")return {s:"nolisting",l:"אין מודעה"};
+  if(u==="r9"){if(R9[d]){var l9=lines(u,d);return {s:"open",l:l9.b,p:l9.a};}return {s:"unknown",l:"לא אומת",p:"איירבנב אין"};}
+  if(d<=D.VERIFIED_UNTIL){
+    if(OPEN[u]&&OPEN[u][d]){var l=lines(u,d);return {s:"open",l:l.b,p:l.a};}
+    if(u==="r2"&&R2B[d])return {s:"closed",l:LOCK,p:"חסום מבוקינג"};
+    return closedCell(u,d);
+  }
+  if(u==="apt"||u==="r4"||u==="r6"){return closedCell(u,d);}
+  return {s:"unknown",l:"לא אומת"};
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function render(){
+  var t=today(),from=t>D.RANGE_START?t:D.RANGE_START,t0=document.getElementById("t");
+  t0.innerHTML="";
+  var empty=document.getElementById("empty");
+  if(from>D.RANGE_END){empty.hidden=false;empty.textContent="הנתונים בלוח הסתיימו. מחכים לעדכון.";return;}
+  empty.hidden=true;
+  var days=[];for(var d=from;d<=D.RANGE_END;d=add(d,1))days.push(d);
+  var thead=el("thead"),rm=el("tr","m"),rd=el("tr","d");
+  rm.appendChild(el("th","lab",""));rd.appendChild(el("th","lab","יחידה"));
+  var i=0;
+  while(i<days.length){
+    var m=days[i].slice(0,7),j=i;while(j<days.length&&days[j].slice(0,7)===m)j++;
+    var th=el("th",null,MON[+m.slice(5,7)-1]+" "+m.slice(0,4));th.colSpan=j-i;rm.appendChild(th);i=j;
+  }
+  days.forEach(function(d){
+    var th=el("th",d===t?"today":null),dt=pd(d);
+    th.appendChild(el("div","dow",DOW[dt.getUTCDay()]));th.appendChild(el("div","dn",String(dt.getUTCDate())));rd.appendChild(th);
+  });
+  thead.appendChild(rm);thead.appendChild(rd);t0.appendChild(thead);
+  var tb=el("tbody");
+  D.UNITS.forEach(function(u){
+    var tr=el("tr");tr.appendChild(el("th","lab",u.label));
+    days.forEach(function(d){
+      var c=cell(u.id,d),td=el("td",c?c.s+(d===t?" today":""):"closed");
+      if(c){td.appendChild(el("div","l",c.l));if(c.p)td.appendChild(el("div","p",c.p));}
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t0.appendChild(tb);
+}
+function toToday(){var w=document.getElementById("wrap");w.scrollLeft=0;w.scrollTop=0;}
+document.getElementById("go").addEventListener("click",toToday);
+render();toToday();
+// Always show fresh data: re-check the published version whenever the app comes back to the foreground.
+function check(){
+  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(v){
+    if(v&&v.version&&v.version!==VERSION){location.replace(location.pathname+"?v="+v.version);}
+  }).catch(function(){});
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){render();check();}});
+window.addEventListener("pageshow",function(e){if(e.persisted){render();check();}});
+check();
+</script>
+</body>
+</html>
