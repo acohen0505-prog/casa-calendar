@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f766e">
 <meta name="color-scheme" content="light">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1797504032">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1797504032">
-<link rel="manifest" href="manifest.webmanifest?v=1797504032">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1797515390">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1797515390">
+<link rel="manifest" href="manifest.webmanifest?v=1797515390">
 <style>
 :root{--ink:#1f1f1f;--mute:#6b7280;--line:#d9dde3;--green:#a8d5a2;--red:#e07070;--redS:#c62828;--orange:#f0c14b;--teal:#0f766e}
 *{box-sizing:border-box}
@@ -54,15 +54,61 @@ td.open .l{font-size:12px}
 td.closed,td.unknown,td.nolisting{color:#9aa0a8}
 td.closed .l,td.unknown .l,td.nolisting .l{font-weight:400}
 #empty{padding:20px;text-align:center;color:var(--mute)}
+/* ---- interactive selection + task to Orel ---- */
+td[data-d]{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;position:relative}
+td.sel{outline:3px solid var(--teal);outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(15,118,110,.16)}
+td.sel.today{outline-color:#0f766e}
+td.sel::after{content:"✓";position:absolute;top:1px;left:3px;font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:50%;width:15px;height:15px;line-height:15px;text-align:center}
+body.hasSel #wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#gearbtn{padding:5px 9px;font-size:15px;line-height:1;position:relative}
+#gearbtn .dot{display:none;position:absolute;top:-3px;left:-3px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:1.5px solid #fff}
+#gearbtn.on .dot{display:block}
+#selbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08);transform:translateY(110%);transition:transform .18s ease}
+#selbar.show{transform:translateY(0)}
+#selcount{flex:1;font-size:14px;font-weight:600}
+#selbar button{padding:11px 16px;font-size:15px;border-radius:12px;min-height:44px}
+#taskbtn{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.grab{width:38px;height:5px;border-radius:3px;background:#d1d5db;margin:4px auto 8px}
+.sheet h2{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 .x{border:0;background:#f0f1f3;border-radius:50%;width:32px;height:32px;padding:0;font-size:16px}
+.sumbox{background:#f3f8f7;border:1px solid #cfe5e2;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5;margin-bottom:10px}
+.sumbox div+div{margin-top:2px}
+.lbl{font-size:12px;color:var(--mute);margin:8px 0 5px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{padding:9px 14px;font-size:15px;border-radius:999px;min-height:40px}
+.pill.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.sheet input[type=text],.sheet input[type=password],.modal input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;direction:rtl}
+.amtwrap{display:flex;align-items:center;gap:6px;margin-top:8px}
+.amtwrap input{margin-top:0;flex:1}
+.amtwrap span{font-size:18px;color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;min-height:48px;font-size:16px;border-radius:12px}
+#sendbtn{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+#copybtn{background:#fff;border-color:var(--teal);color:var(--teal);font-weight:600}
+#copybtn.big{background:var(--teal);color:#fff}
+#sendbtn.small{background:#f6f7f9;border-color:var(--line);color:var(--ink);font-weight:400;flex:.7}
+.msg{margin-top:10px;font-size:14px;text-align:center;min-height:18px}
+.msg.ok{color:#15803d;font-weight:600}
+.msg.err{color:#b91c1c}
+#copyout{width:100%;margin-top:8px;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:110px;direction:rtl;font-family:inherit}
+.modal{background:#fff;width:calc(100% - 32px);max-width:440px;border-radius:16px;padding:16px;margin:auto 16px;align-self:center}
+.ov.center{align-items:center}
+.modal h2{margin:0 0 6px;font-size:18px}
+.modal p{margin:4px 0 8px;font-size:13px;color:var(--mute);line-height:1.45}
+.modal .acts button{min-height:44px;font-size:15px}
 </style>
 </head>
 <body>
 <header>
   <h1>לוח קאסה</h1>
-  <div class="upd">עודכן: 17 בדצמבר 2026, 12:40 (שעון ישראל)</div>
+  <div class="upd">עודכן: 17 בדצמבר 2026, 15:49 (שעון ישראל)</div>
   
   <div class="bar">
     <button id="go" type="button">להיום</button>
+    <button id="gearbtn" type="button" aria-label="חיבור לאוראל" title="חיבור לאוראל">⚙️<span class="dot"></span></button>
     <div class="legend">
       <span><i style="background:var(--green)"></i>הזמנה</span>
       <span><i style="background:var(--red)"></i>סגור · דירה מלאה</span>
@@ -73,9 +119,46 @@ td.closed .l,td.unknown .l,td.nolisting .l{font-weight:400}
   <div class="legend2">בוקינג / איירבנב ₪ = הכנסה משוערת נטו ללילה, לאורח אחד, בלי ניקיון (בוקינג אחרי עמלה ≈17.5%, איירבנב אחרי עמלת מארח 15.5%). ? = מחיר לא ידוע · 🔒 = סגור בפלטפורמה (🔒 סגור = סגור בשתיהן) · אין = אין מודעה.</div>
 </header>
 <div id="wrap"><table id="t"></table><div id="empty" hidden></div></div>
+<div id="selbar" aria-live="polite">
+  <span id="selcount"></span>
+  <button id="clearSel" type="button">נקה</button>
+  <button id="taskbtn" type="button">משימה לאוראל</button>
+</div>
+<div class="ov" id="taskov" hidden>
+  <div class="sheet" role="dialog" aria-label="משימה לאוראל">
+    <div class="grab"></div>
+    <h2>משימה לאוראל <button class="x" id="taskclose" type="button" aria-label="סגור">✕</button></h2>
+    <div class="sumbox" id="sumbox"></div>
+    <div class="lbl">מה לעשות?</div>
+    <div class="pills" id="actpills"></div>
+    <div class="amtwrap" id="amtwrap" hidden><input id="amt" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="סכום"><span>₪</span></div>
+    <div class="lbl">איפה?</div>
+    <div class="pills" id="platpills"></div>
+    <input id="note" type="text" placeholder="הערה נוספת (אופציונלי)...">
+    <div class="acts">
+      <button id="copybtn" type="button">העתק לצ׳אט</button>
+      <button id="sendbtn" type="button">שלח לאוראל</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <textarea id="copyout" readonly hidden></textarea>
+  </div>
+</div>
+<div class="ov center" id="keyov" hidden>
+  <div class="modal" role="dialog" aria-label="חיבור לאוראל">
+    <h2>⚙️ חיבור לאוראל</h2>
+    <p>הדבק כאן את מפתח החיבור פעם אחת. המפתח נשמר רק בטלפון הזה.</p>
+    <p id="keystate"></p>
+    <input id="keyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="מפתח חיבור">
+    <div class="acts">
+      <button id="keydel" type="button">מחק</button>
+      <button id="keycancel" type="button">סגור</button>
+      <button id="keysave" type="button" style="background:var(--teal);border-color:var(--teal);color:#fff">שמור</button>
+    </div>
+  </div>
+</div>
 <script>
 var D = {"PRICING":{"AIRBNB_FEE":0.155,"BOOKING_FEE":0.175,"AIRBNB_BASE":{"r1":400,"r2":250,"r3":148,"r5":350,"r7":100},"AIRBNB_SPECIAL":{"2026-12-05":{"apt":3000,"r4":200},"2026-12-06":{"apt":2500,"r4":200},"2026-12-07":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-08":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-09":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-10":{"apt":3000,"r5":119,"r4":80,"r3":120,"r6":145},"2026-12-11":{"apt":3000,"r4":160,"r3":118,"r6":144},"2026-12-12":{"apt":3000,"r4":200,"r6":142,"r7":35},"2026-12-13":{"apt":2500,"r4":200,"r6":141,"r7":100},"2026-12-14":{"apt":2500,"r4":200,"r6":118,"r7":100,"r2":250,"r5":200},"2026-12-15":{"apt":2500,"r4":250,"r6":118,"r7":100,"r2":250,"r5":150},"2026-12-16":{"apt":2500,"r4":200,"r6":118,"r7":100,"r2":250,"r5":350},"2026-12-17":{"apt":2500,"r4":200,"r6":118,"r7":100,"r5":350,"r2":250},"2026-12-18":{"apt":3000,"r4":200,"r5":350,"r2":250},"2026-12-19":{"apt":3000,"r4":200,"r5":350,"r2":250},"2026-12-20":{"apt":2500,"r4":250,"r6":130,"r5":350,"r2":250},"2026-12-21":{"apt":2500,"r4":250,"r6":129,"r5":350,"r2":250},"2026-12-22":{"apt":2500,"r4":250,"r6":127,"r5":350,"r2":250},"2026-12-23":{"apt":2500,"r4":250,"r6":126,"r5":350,"r2":250},"2026-12-24":{"apt":2500,"r4":200,"r6":124,"r5":350,"r2":250},"2026-12-25":{"apt":3000,"r4":200,"r6":123,"r5":350,"r2":250},"2026-12-26":{"apt":3000,"r4":200,"r6":121,"r5":350,"r2":250},"2026-12-27":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-28":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-29":{"apt":2500,"r4":200,"r6":117,"r5":350,"r2":250},"2026-12-30":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-31":{"apt":2500,"r4":200,"r6":114,"r5":350,"r2":250},"2027-01-01":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-02":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-03":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-04":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-05":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-06":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-07":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-08":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-09":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-10":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-11":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-12":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-13":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-14":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-15":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-16":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-17":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-18":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-19":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-20":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-21":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-22":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-23":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-24":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-25":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-26":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-27":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-28":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-29":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-30":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-31":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-01":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-02":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-03":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-04":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-05":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-02-06":{"apt":3000,"r4":165,"r5":350,"r2":250}},"AIRBNB_UNAV":{"r7":["2026-12-11","2026-12-18","2026-12-19"],"apt":["2026-12-08","2026-12-09","2026-12-17","2026-12-18","2026-12-19","2026-12-25","2026-12-27","2026-12-28","2026-12-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"],"r4":["2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-18","2026-12-19","2026-12-25","2026-12-27","2026-12-28","2026-12-30"],"r6":["2026-12-08","2026-12-09","2026-12-18","2026-12-19","2026-12-27","2026-12-28","2026-12-30","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"]},"AIRBNB_NO_LISTING":["r8","r9"],"BOOKING_BASE":{"r2":200,"r3":600,"r4":450,"r5":200,"r6":200},"BOOKING_NOT_LIVE":["r1"],"BOOKING_NO_LISTING":["r7","r8","r9"],"BOOKING_APT_PRICE":{},"BOOKING_APT_CLOSED":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28"],"BOOKING_SPECIAL":{"2026-12-10":{"r3":180,"r4":180},"2026-12-11":{"r3":180,"r4":180},"2026-12-16":{"r4":350,"r2":200,"r5":123,"r6":123},"2026-12-17":{"r4":350,"r5":123,"r6":123},"2026-12-14":{"r2":200,"r5":123,"r6":123},"2026-12-15":{"r2":200,"r5":123,"r6":123}},"BOOKING_UNAV":{"r4":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31"],"r5":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06","2026-12-16","2026-12-17"],"r6":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"]}},"RANGE_START":"2026-12-17","RANGE_END":"2027-02-06","VERIFIED_UNTIL":"2026-12-31","NOTE":"","UNITS":[{"id":"r1","label":"חדר 1"},{"id":"r2","label":"חדר 2"},{"id":"r3","label":"חדר 3"},{"id":"r4","label":"חדר 4"},{"id":"r5","label":"חדר 5"},{"id":"r6","label":"חדר 6"},{"id":"r7","label":"חדר 7"},{"id":"r8","label":"חדר 8"},{"id":"r9","label":"חדר 9"},{"id":"apt","label":"הדירה כולה"}],"ROOM_BOOKINGS":{"2026-12-07":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r2":{"name":"אוריאל קצבורג","platform":"וואטסאפ · הזמנה ישירה","guests":""}},"2026-12-08":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-09":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-10":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r5":{"name":"חיים יוסף","platform":"איירבנב","guests":""}},"2026-12-11":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r3":{"name":"Manish Basnet","platform":"בוקינג","guests":"2 אורחים"},"r5":{"name":"Sagar Rai","platform":"איירבנב","guests":"2 אורחים"},"r2":{"name":"אוריאל קצבורג","platform":"מתנה","guests":""},"r4":{"name":"Aleksei Zaruba","platform":"בוקינג","guests":"2 אורחים"}},"2026-12-12":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r5":{"name":"Sagar Rai","platform":"איירבנב · הארכה ישירה","guests":"2 אורחים"}},"2026-12-13":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-17":{"r4":{"name":"מיכאל רוזנפלד","platform":"בוקינג · עבר מחדר 2","guests":""},"r2":{"name":"יולי","platform":"מזומן · סטאבלאט","guests":""},"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-16":{"r2":{"name":"יולי","platform":"מזומן · סטאבלאט","guests":""},"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-25":{"r4":{"name":"אנוז","platform":"איירבנב · לבדוק – ייתכן כפילות","guests":""},"r5":{"name":"אנוז","platform":"איירבנב","guests":""}},"2026-12-14":{"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-15":{"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2027-01-31":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-01":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-02":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-03":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-04":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-05":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-06":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}}},"APT_NIGHTS":{"2026-12-18":{"name":"אסיר","platform":"וואטסאפ","guests":""},"2026-12-19":{"name":"אסיר","platform":"וואטסאפ","guests":""},"2026-12-27":{"name":"רועי שוורץ","platform":"כניסה מוקדמת","guests":""},"2026-12-28":{"name":"רועי שוורץ","platform":"איירבנב","guests":""},"2026-12-30":{"name":"gefei qu","platform":"בוקינג","guests":""}},"BAR_WOMAN":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-15","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-24","2027-01-25","2027-01-26","2027-01-27"],"BAR_MAN":["2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28"],"DEC_OPEN":{"apt":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29","2026-12-31"],"r1":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r2":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-31"],"r3":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r4":["2026-12-05","2026-12-11","2026-12-12","2026-12-26"],"r5":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29","2026-12-31"],"r6":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r7":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"]},"BAR_MAN_GUEST":{"name":"בר גבר","platform":"וואטסאפ","guests":""},"BAR_WOMAN_GUEST":{"name":"בר","platform":"וואטסאפ","guests":""},"R2_BOOKING_BLOCK":["2026-12-05","2026-12-11","2026-12-12","2026-12-25","2026-12-26","2026-12-29"],"R9_OPEN":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12"],"APT_PRICE_LINE":{"2026-12-05":"איירבנב ₪3,000 · בוקינג סגור","2026-12-06":"איירבנב ₪3,000 · בוקינג סגור","2026-12-07":"איירבנב ₪3,000 · בוקינג סגור","2026-12-08":"איירבנב ₪3,000 · בוקינג סגור","2026-12-09":"איירבנב ₪3,000 · בוקינג סגור","2026-12-10":"איירבנב ₪3,000 · בוקינג סגור","2026-12-11":"איירבנב ₪3,000 · בוקינג סגור","2026-12-12":"איירבנב ₪3,000 · בוקינג סגור"}};
-var VERSION = "1797504032";
+var VERSION = "1797515390";
 var DOW = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 var MON = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
 function pd(s){var a=s.split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]));}
@@ -184,12 +267,14 @@ function render(){
     var tr=el("tr");tr.appendChild(el("th","lab",u.label));
     days.forEach(function(d){
       var c=cell(u.id,d),td=el("td",c?c.s+(d===t?" today":""):"closed");
+      td.setAttribute("data-u",u.id);td.setAttribute("data-d",d);td.setAttribute("data-l",u.label);
       if(c){td.appendChild(el("div","l",c.l));if(c.p)td.appendChild(el("div","p",c.p));if(c.n)td.appendChild(el("div","p",c.n));}
       tr.appendChild(td);
     });
     tb.appendChild(tr);
   });
   t0.appendChild(tb);
+  if(window.reapplySel)window.reapplySel();
 }
 function toToday(){var w=document.getElementById("wrap");w.scrollLeft=0;w.scrollTop=0;}
 document.getElementById("go").addEventListener("click",toToday);
@@ -203,6 +288,209 @@ function check(){
 document.addEventListener("visibilitychange",function(){if(!document.hidden){render();check();}});
 window.addEventListener("pageshow",function(e){if(e.persisted){render();check();}});
 check();
+// ===================== Interactive selection + task to Orel =====================
+// SECURITY: no key/token is stored in this file. The webhook key lives only in localStorage on the device.
+(function(){
+  var WEBHOOK_URL="https://api2.cursor.sh/automations/webhook/b400d1fa-18b6-5b04-a924-19ff18e8fc5c";
+  var KEY_LS="casa_orel_webhook_key";
+  // api2.cursor.sh preflight (17.12.2026) returns no Access-Control-Allow-Origin, so a browser fetch is blocked by CORS.
+  // Direct send is still attempted; if it fails, "העתק לצ׳אט" is the way.
+  var SEL={}, selOrder=[];
+  var $=function(id){return document.getElementById(id);};
+  function getKey(){try{return localStorage.getItem(KEY_LS)||"";}catch(e){return "";}}
+  function setKey(k){try{if(k)localStorage.setItem(KEY_LS,k);else localStorage.removeItem(KEY_LS);}catch(e){}}
+  function refreshGear(){$("gearbtn").classList.toggle("on",!!getKey());}
+
+  // one-time setup via URL hash #key=...
+  (function(){
+    var m=(location.hash||"").match(/[#&]key=([^&]+)/);
+    if(m){try{setKey(decodeURIComponent(m[1]).trim());}catch(e){}
+      try{history.replaceState(null,"",location.pathname+location.search);}catch(e){location.hash="";}}
+  })();
+
+  function key(u,d){return u+"|"+d;}
+  function count(){return selOrder.length;}
+  function countText(n){return n===1?"נבחרה קובייה 1":"נבחרו "+n+" קוביות";}
+  window.reapplySel=function(){
+    var tds=document.querySelectorAll("#t td[data-d]");
+    for(var i=0;i<tds.length;i++){var td=tds[i];td.classList.toggle("sel",!!SEL[key(td.getAttribute("data-u"),td.getAttribute("data-d"))]);}
+  };
+  function updateBar(){
+    var n=count(),bar=$("selbar");
+    $("selcount").textContent=countText(n);
+    bar.classList.toggle("show",n>0);document.body.classList.toggle("hasSel",n>0);
+  }
+  function clearSel(){SEL={};selOrder=[];window.reapplySel();updateBar();}
+
+  document.getElementById("t").addEventListener("click",function(e){
+    var td=e.target.closest?e.target.closest("td[data-d]"):null;
+    if(!td)return;
+    var u=td.getAttribute("data-u"),d=td.getAttribute("data-d"),k=key(u,d);
+    if(SEL[k]){delete SEL[k];selOrder=selOrder.filter(function(x){return x.k!==k;});td.classList.remove("sel");}
+    else{SEL[k]={u:u,d:d,label:td.getAttribute("data-l")||u,k:k};selOrder.push(SEL[k]);td.classList.add("sel");}
+    updateBar();
+  });
+  $("clearSel").addEventListener("click",clearSel);
+
+  // ---- grouping / summary ----
+  function fmtD(d){return d.slice(8,10)+"."+d.slice(5,7);}
+  function sortedSel(){
+    var order={};D.UNITS.forEach(function(u,i){order[u.id]=i;});
+    return selOrder.slice().sort(function(a,b){var r=(order[a.u]||0)-(order[b.u]||0);return r||(a.d<b.d?-1:a.d>b.d?1:0);});
+  }
+  function groups(){
+    var g=[],idx={};
+    sortedSel().forEach(function(c){
+      if(idx[c.u]==null){idx[c.u]=g.length;g.push({u:c.u,label:c.label,dates:[]});}
+      g[idx[c.u]].dates.push(c.d);
+    });
+    return g;
+  }
+  function summaryLines(){return groups().map(function(g){
+    var ds=g.dates.map(fmtD);
+    // compress consecutive runs of 3+ days into ranges
+    var out=[],i=0;
+    while(i<g.dates.length){var j=i;while(j+1<g.dates.length&&add(g.dates[j],1)===g.dates[j+1])j++;
+      if(j-i>=2)out.push(fmtD(g.dates[i])+" עד "+fmtD(g.dates[j]));else for(var q=i;q<=j;q++)out.push(fmtD(g.dates[q]));
+      i=j+1;}
+    return g.label+": "+out.join(", ");
+  });}
+
+  // ---- pills ----
+  var ACTIONS=[["open","פתח"],["close","סגור"],["set_price","קבע מחיר"],["raise_price","העלה מחיר"],["lower_price","הורד מחיר"],["custom","אחר"]];
+  var PLATS=[["both","שתיהן"],["airbnb","איירבנב"],["booking","בוקינג"]];
+  var ACT_HE={open:"לפתוח",close:"לסגור",set_price:"לקבוע מחיר",raise_price:"להעלות מחיר",lower_price:"להוריד מחיר",custom:"אחר"};
+  var PLAT_HE={both:"שתיהן (איירבנב + בוקינג)",airbnb:"איירבנב",booking:"בוקינג"};
+  var curAction="open",curPlat="both";
+  function mkPills(box,list,get,set_){
+    box.innerHTML="";
+    list.forEach(function(p){var b=el("button","pill",p[1]);b.type="button";b.setAttribute("data-v",p[0]);
+      b.addEventListener("click",function(){set_(p[0]);paint();});box.appendChild(b);});
+    function paint(){var bs=box.children;for(var i=0;i<bs.length;i++)bs[i].classList.toggle("on",bs[i].getAttribute("data-v")===get());}
+    return paint;
+  }
+  var paintA=mkPills($("actpills"),ACTIONS,function(){return curAction;},function(v){curAction=v;syncAmt();});
+  var paintP=mkPills($("platpills"),PLATS,function(){return curPlat;},function(v){curPlat=v;});
+  function needsAmount(){return curAction==="set_price"||curAction==="raise_price"||curAction==="lower_price";}
+  function syncAmt(){$("amtwrap").hidden=!needsAmount();
+    $("amt").placeholder=curAction==="set_price"?"מחיר ללילה":"בכמה";}
+
+  function renderSummary(){var box=$("sumbox");box.innerHTML="";box.appendChild(el("div",null,countText(count())));
+    summaryLines().forEach(function(s){box.appendChild(el("div",null,s));});}
+
+  function showMsg(t,cls){var m=$("msg");m.textContent=t||"";m.className="msg"+(cls?" "+cls:"");}
+
+  function openSheet(){
+    if(!count())return;
+    renderSummary();curAction="open";curPlat="both";paintA();paintP();syncAmt();
+    $("amt").value="";$("note").value="";showMsg("");$("copyout").hidden=true;
+    $("sendbtn").classList.remove("small");$("copybtn").classList.add("big");
+    $("taskov").hidden=false;
+  }
+  function closeSheet(){$("taskov").hidden=true;}
+  $("taskbtn").addEventListener("click",openSheet);
+  $("taskclose").addEventListener("click",closeSheet);
+  $("taskov").addEventListener("click",function(e){if(e.target===$("taskov"))closeSheet();});
+
+  function amount(){return ($("amt").value||"").replace(/[^0-9]/g,"");}
+  function validate(){
+    if(!count())return "לא נבחרו קוביות";
+    if(needsAmount()&&!amount())return "צריך למלא סכום ₪";
+    if(curAction==="custom"&&!$("note").value.trim())return "כתוב מה לעשות בשדה ההערה";
+    return "";
+  }
+  function buildText(){
+    var L=["משימה לאוראל מלוח קאסה:"];
+    summaryLines().forEach(function(s){L.push("• "+s);});
+    var a=ACT_HE[curAction];
+    if(needsAmount()&&amount())a+=" "+(curAction==="set_price"?"ל-":"ב-")+"₪"+amount();
+    L.push("פעולה: "+a);
+    L.push("פלטפורמה: "+PLAT_HE[curPlat]);
+    var n=$("note").value.trim();if(n)L.push("הערה: "+n);
+    return L.join("\n");
+  }
+  function payload(){
+    return {source:"casa-calendar",
+      cells:sortedSel().map(function(c){return {unit:c.u,label:c.label,date:c.d};}),
+      summary:summaryLines().join(" | "),action:curAction,platform:curPlat,
+      amount:needsAmount()&&amount()?Number(amount()):null,note:$("note").value.trim(),
+      text:buildText(),sentAt:new Date().toISOString()};
+  }
+  function copyFallbackText(text){
+    var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(ta);
+    var ok=false;
+    try{ta.focus();ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(function(){return true;},function(){return copyFallbackText(text);});
+    }
+    return Promise.resolve(copyFallbackText(text));
+  }
+  function showCopyOut(text){var o=$("copyout");o.hidden=false;o.value=text;}
+
+  $("copybtn").addEventListener("click",function(){
+    var err=validate();if(err){showMsg(err,"err");return;}
+    var text=buildText();
+    copyText(text).then(function(ok){
+      if(ok){showMsg("הועתק! ✓ הדבק בצ׳אט עם אוראל","ok");$("copyout").hidden=true;}
+      else{showCopyOut(text);showMsg("לא הצלחתי להעתיק אוטומטית – סמן את הטקסט והעתק","err");}
+    });
+  });
+
+  $("sendbtn").addEventListener("click",function(){
+    var err=validate();if(err){showMsg(err,"err");return;}
+    var text=buildText();
+    var k=getKey();
+    if(!k){
+      showMsg("אין עדיין חיבור ישיר. אפשר להעתיק לצ׳אט, או ללחוץ ⚙️ ולהדביק את מפתח החיבור פעם אחת.","err");
+      $("copybtn").classList.add("big");return;
+    }
+    // Try copying right away inside the tap (iPhone only allows clipboard during the tap), so the fallback is ready if sending fails.
+    var preCopied=copyFallbackText(text);
+    var btn=$("sendbtn");btn.disabled=true;showMsg("שולחת...");
+    var ctrl=window.AbortController?new AbortController():null;
+    var to=setTimeout(function(){if(ctrl)ctrl.abort();},12000);
+    fetch(WEBHOOK_URL,{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json"},body:JSON.stringify(payload()),signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){
+        clearTimeout(to);btn.disabled=false;
+        if(r.ok){showMsg("נשלח לאוראל! ✓","ok");setTimeout(function(){closeSheet();clearSel();},1200);return;}
+        fail(r.status===401||r.status===403?"המפתח לא התקבל (בדוק ב-⚙️)":"השליחה נכשלה ("+r.status+")",text,preCopied);
+      })
+      .catch(function(){clearTimeout(to);btn.disabled=false;fail("אין חיבור ישיר מהדפדפן כרגע",text,preCopied);});
+  });
+  function fail(why,text,preCopied){
+    if(preCopied){showMsg(why+" – המשימה כבר הועתקה ✓ הדבק אותה בצ׳אט עם אוראל","err");}
+    else{
+      copyText(text).then(function(ok){
+        if(ok)showMsg(why+" – המשימה הועתקה ✓ הדבק אותה בצ׳אט עם אוראל","err");
+        else{showCopyOut(text);showMsg(why+" – לחץ ״העתק לצ׳אט״ או העתק את הטקסט למטה","err");}
+      });
+    }
+    $("copybtn").classList.add("big");
+  }
+
+  // ---- key modal ----
+  function openKey(){
+    $("keyin").value="";
+    $("keystate").textContent=getKey()?"מצב: מחובר ✓ (אפשר להחליף או למחוק)":"מצב: לא מחובר";
+    $("keyov").hidden=false;
+  }
+  $("gearbtn").addEventListener("click",openKey);
+  $("keycancel").addEventListener("click",function(){$("keyov").hidden=true;});
+  $("keyov").addEventListener("click",function(e){if(e.target===$("keyov"))$("keyov").hidden=true;});
+  $("keysave").addEventListener("click",function(){
+    var v=$("keyin").value.trim().replace(/^Bearer\s+/i,"");
+    if(!v){$("keystate").textContent="לא הודבק מפתח";return;}
+    setKey(v);$("keyin").value="";refreshGear();$("keyov").hidden=true;
+  });
+  $("keydel").addEventListener("click",function(){setKey("");$("keyin").value="";refreshGear();$("keystate").textContent="מצב: לא מחובר";});
+
+  refreshGear();updateBar();
+})();
 </script>
 </body>
 </html>
