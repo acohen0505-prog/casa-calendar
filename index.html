@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f766e">
 <meta name="color-scheme" content="light">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1797778196">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1797778196">
-<link rel="manifest" href="manifest.webmanifest?v=1797778196">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1797778694">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1797778694">
+<link rel="manifest" href="manifest.webmanifest?v=1797778694">
 <style>
 :root{--ink:#1f1f1f;--mute:#6b7280;--line:#d9dde3;--green:#a8d5a2;--red:#e07070;--redS:#c62828;--orange:#f0c14b;--teal:#0f766e}
 *{box-sizing:border-box}
@@ -64,7 +64,8 @@ td.closed .l,td.unknown .l,td.nolisting .l{font-weight:400}
 .mpill.cur:not(.on){border-color:var(--teal);color:var(--teal)}
 #empty{padding:20px;text-align:center;color:var(--mute)}
 /* ---- interactive selection + task to Orel ---- */
-td[data-d]{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;position:relative}
+td[data-d]{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;position:relative;-webkit-user-select:none;user-select:none}
+td[data-d] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 td.sel{outline:3px solid var(--teal);outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(15,118,110,.16)}
 td.sel.today{outline-color:#0f766e}
 td.sel::after{content:"✓";position:absolute;top:1px;left:3px;font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:50%;width:15px;height:15px;line-height:15px;text-align:center}
@@ -134,12 +135,16 @@ thead tr.m th.mg{padding:0}
 thead tr.m .ml{position:sticky;right:78px;display:inline-block;padding:3px 8px;white-space:nowrap;background:#eef1f4}
 thead tr.m th.mg.alt{background:#e3e9ee}
 thead tr.m th.mg.alt .ml{background:#e3e9ee}
+/* ---- press-and-hold drag range selection ---- */
+td.draganchor{outline:3px solid #0f766e;outline-offset:-3px;animation:dragpop .22s ease-out}
+@keyframes dragpop{0%{box-shadow:inset 0 0 0 999px rgba(15,118,110,.45)}100%{box-shadow:inset 0 0 0 999px rgba(15,118,110,.16)}}
+body.dragsel,body.dragsel *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>לוח קאסה</h1>
-  <div class="upd">עודכן: 20 בדצמבר 2026, 16:49 (שעון ישראל)</div>
+  <div class="upd">עודכן: 20 בדצמבר 2026, 16:58 (שעון ישראל)</div>
   
   <div class="bar">
     <button id="go" type="button">להיום</button>
@@ -206,7 +211,7 @@ thead tr.m th.mg.alt .ml{background:#e3e9ee}
 </div>
 <script>
 var D = {"PRICING":{"AIRBNB_FEE":0.155,"BOOKING_FEE":0.175,"AIRBNB_BASE":{"r1":400,"r2":250,"r3":148,"r5":350,"r7":100},"AIRBNB_SPECIAL":{"2026-12-05":{"apt":3000,"r4":200},"2026-12-06":{"apt":2500,"r4":200},"2026-12-07":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-08":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-09":{"apt":2500,"r5":119,"r3":100,"r4":200},"2026-12-10":{"apt":3000,"r5":119,"r4":80,"r3":120,"r6":145},"2026-12-11":{"apt":3000,"r4":160,"r3":118,"r6":144},"2026-12-12":{"apt":3000,"r4":200,"r6":142,"r7":35},"2026-12-13":{"apt":2500,"r4":200,"r6":141,"r7":100},"2026-12-14":{"apt":2500,"r4":200,"r6":118,"r7":100,"r2":250,"r5":200},"2026-12-15":{"apt":2500,"r4":250,"r6":118,"r7":100,"r2":250,"r5":150},"2026-12-16":{"apt":2500,"r4":200,"r6":118,"r7":100,"r2":250,"r5":350},"2026-12-17":{"apt":2500,"r4":200,"r6":118,"r7":100,"r5":350,"r2":250},"2026-12-18":{"apt":3000,"r4":200,"r5":350,"r2":250},"2026-12-19":{"apt":3000,"r4":200,"r5":350,"r2":250},"2026-12-20":{"apt":2500,"r4":250,"r6":130,"r5":350,"r2":250},"2026-12-21":{"apt":2500,"r4":250,"r6":129,"r5":350,"r2":250},"2026-12-22":{"apt":2500,"r4":250,"r6":127,"r5":350,"r2":250},"2026-12-23":{"apt":2500,"r4":250,"r6":126,"r5":350,"r2":250},"2026-12-24":{"apt":2500,"r4":200,"r6":124,"r5":350,"r2":250},"2026-12-25":{"apt":3000,"r4":200,"r6":123,"r5":350,"r2":250},"2026-12-26":{"apt":3000,"r4":200,"r6":121,"r5":350,"r2":250},"2026-12-27":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-28":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-29":{"apt":2500,"r4":200,"r6":117,"r5":350,"r2":250},"2026-12-30":{"apt":2500,"r4":200,"r5":350,"r2":250},"2026-12-31":{"apt":2500,"r4":200,"r6":114,"r5":350,"r2":250},"2027-01-01":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-02":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-03":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-04":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-05":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-06":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-07":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-08":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-09":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-10":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-11":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-12":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-13":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-14":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-15":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-16":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-17":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-18":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-19":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-20":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-21":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-22":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-23":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-24":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-25":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-26":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-27":{"apt":2500,"r4":215,"r5":350,"r2":250},"2027-01-28":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-01-29":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-30":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-01-31":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-01":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-02":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-03":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-04":{"apt":2500,"r4":165,"r5":350,"r2":250},"2027-02-05":{"apt":3000,"r4":165,"r5":350,"r2":250},"2027-02-06":{"apt":3000,"r4":165,"r5":350,"r2":250}},"AIRBNB_UNAV":{"r7":["2026-12-11","2026-12-18","2026-12-19"],"apt":["2026-12-08","2026-12-09","2026-12-17","2026-12-18","2026-12-19","2026-12-25","2026-12-27","2026-12-28","2026-12-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"],"r4":["2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-18","2026-12-19","2026-12-27","2026-12-28","2026-12-30"],"r6":["2026-12-08","2026-12-09","2026-12-18","2026-12-19","2026-12-27","2026-12-28","2026-12-30","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"]},"AIRBNB_NO_LISTING":["r8","r9"],"BOOKING_BASE":{"r2":200,"r3":600,"r4":450,"r5":200,"r6":200},"BOOKING_NOT_LIVE":["r1"],"BOOKING_NO_LISTING":["r7","r8","r9"],"BOOKING_APT_PRICE":{},"BOOKING_APT_CLOSED":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28"],"BOOKING_SPECIAL":{"2026-12-10":{"r3":180,"r4":180},"2026-12-11":{"r3":180,"r4":180},"2026-12-16":{"r4":350,"r2":200,"r5":123,"r6":123},"2026-12-17":{"r4":350,"r5":123,"r6":123},"2026-12-14":{"r2":200,"r5":123,"r6":123},"2026-12-15":{"r2":200,"r5":123,"r6":123},"2026-12-24":{"r3":400},"2026-12-25":{"r3":400},"2026-12-26":{"r3":400}},"BOOKING_UNAV":{"r4":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"],"r5":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06","2026-12-16","2026-12-17"],"r6":["2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-18","2026-12-19","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-15","2027-01-16","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-22","2027-01-23","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28","2027-01-29","2027-01-30","2027-01-31","2027-02-01","2027-02-02","2027-02-03","2027-02-04","2027-02-05","2027-02-06"]}},"RANGE_START":"2026-12-20","RANGE_END":"2027-02-06","VERIFIED_UNTIL":"2026-12-31","NOTE":"","UNITS":[{"id":"r1","label":"חדר 1"},{"id":"r2","label":"חדר 2"},{"id":"r3","label":"חדר 3"},{"id":"r4","label":"חדר 4"},{"id":"r5","label":"חדר 5"},{"id":"r6","label":"חדר 6"},{"id":"r7","label":"חדר 7"},{"id":"r8","label":"חדר 8"},{"id":"r9","label":"חדר 9"},{"id":"apt","label":"הדירה כולה"}],"ROOM_BOOKINGS":{"2026-12-07":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r2":{"name":"אוריאל קצבורג","platform":"וואטסאפ · הזמנה ישירה","guests":""}},"2026-12-08":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-09":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-10":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r5":{"name":"חיים יוסף","platform":"איירבנב","guests":""}},"2026-12-11":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r3":{"name":"Manish Basnet","platform":"בוקינג","guests":"2 אורחים"},"r5":{"name":"Sagar Rai","platform":"איירבנב","guests":"2 אורחים"},"r2":{"name":"אוריאל קצבורג","platform":"מתנה","guests":""},"r4":{"name":"Aleksei Zaruba","platform":"בוקינג","guests":"2 אורחים"}},"2026-12-12":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""},"r5":{"name":"Sagar Rai","platform":"איירבנב · הארכה ישירה","guests":"2 אורחים"}},"2026-12-13":{"r6":{"name":"James מיכייב","platform":"איירבנב","guests":""}},"2026-12-17":{"r4":{"name":"מיכאל רוזנפלד","platform":"בוקינג · עבר מחדר 2","guests":""},"r2":{"name":"יולי","platform":"מזומן · סטאבלאט","guests":""},"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-16":{"r2":{"name":"יולי","platform":"מזומן · סטאבלאט","guests":""},"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-25":{"r5":{"name":"אנוז","platform":"איירבנב","guests":""},"r6":{"name":"Noa Pierins","platform":"איירבנב","guests":""}},"2026-12-14":{"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2026-12-15":{"r3":{"name":"Chunghoon Lee","platform":"איירבנב","guests":""},"r6":{"name":"Ameer","platform":"איירבנב","guests":""},"r5":{"name":"יהל","platform":"איירבנב · הארכה עד שישי","guests":""}},"2027-01-31":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-01":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-02":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-03":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-04":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-05":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2027-02-06":{"r2":{"name":"פיוטר","platform":"בוקינג","guests":""}},"2026-12-20":{"r3":{"name":"אמיר","platform":"מזומן","guests":""},"r2":{"name":"יוליה","platform":"מזומן","guests":""},"r6":{"name":"ג׳יימס","platform":"מזומן","guests":""}},"2026-12-21":{"r3":{"name":"אמיר","platform":"מזומן","guests":""},"r2":{"name":"יוליה","platform":"מזומן","guests":""},"r6":{"name":"ג׳יימס","platform":"מזומן","guests":""}},"2026-12-22":{"r3":{"name":"אמיר","platform":"מזומן","guests":""},"r2":{"name":"יוליה","platform":"מזומן","guests":""},"r6":{"name":"Noa Pierins","platform":"איירבנב","guests":""}},"2026-12-23":{"r3":{"name":"אמיר","platform":"מזומן","guests":""},"r6":{"name":"Noa Pierins","platform":"איירבנב","guests":""}},"2026-12-24":{"r6":{"name":"Noa Pierins","platform":"איירבנב","guests":""}},"2026-12-26":{"r6":{"name":"Noa Pierins","platform":"איירבנב","guests":""}},"2026-12-31":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-01":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-02":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-03":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-04":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-05":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-06":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}},"2027-01-07":{"r3":{"name":"Jean Carlos Abravanel","platform":"מזומן","guests":""}}},"APT_NIGHTS":{"2026-12-18":{"name":"אסיר","platform":"וואטסאפ","guests":""},"2026-12-19":{"name":"אסיר","platform":"וואטסאפ","guests":""},"2026-12-27":{"name":"רועי שוורץ","platform":"כניסה מוקדמת","guests":""},"2026-12-28":{"name":"רועי שוורץ","platform":"איירבנב","guests":""},"2026-12-30":{"name":"gefei qu","platform":"בוקינג","guests":""},"2027-01-15":{"name":"אסיר","platform":"וואטסאפ","guests":""},"2027-01-16":{"name":"אסיר","platform":"וואטסאפ","guests":""}},"BAR_WOMAN":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-13","2026-12-14","2026-12-15","2026-12-20","2026-12-21","2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-24","2027-01-25","2027-01-26","2027-01-27"],"BAR_MAN":["2027-01-03","2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-10","2027-01-11","2027-01-12","2027-01-13","2027-01-14","2027-01-17","2027-01-18","2027-01-19","2027-01-20","2027-01-21","2027-01-24","2027-01-25","2027-01-26","2027-01-27","2027-01-28"],"DEC_OPEN":{"apt":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29"],"r1":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r2":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-31"],"r3":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29"],"r4":["2026-12-05","2026-12-11","2026-12-12","2026-12-26"],"r5":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-26","2026-12-29","2026-12-31"],"r6":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"],"r7":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12","2026-12-13","2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26","2026-12-29","2026-12-31"]},"BAR_MAN_GUEST":{"name":"בר גבר","platform":"וואטסאפ","guests":""},"BAR_WOMAN_GUEST":{"name":"בר","platform":"וואטסאפ","guests":""},"R2_BOOKING_BLOCK":["2026-12-05","2026-12-11","2026-12-12","2026-12-25","2026-12-26","2026-12-29"],"R9_OPEN":["2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12"],"APT_PRICE_LINE":{"2026-12-05":"איירבנב ₪3,000 · בוקינג סגור","2026-12-06":"איירבנב ₪3,000 · בוקינג סגור","2026-12-07":"איירבנב ₪3,000 · בוקינג סגור","2026-12-08":"איירבנב ₪3,000 · בוקינג סגור","2026-12-09":"איירבנב ₪3,000 · בוקינג סגור","2026-12-10":"איירבנב ₪3,000 · בוקינג סגור","2026-12-11":"איירבנב ₪3,000 · בוקינג סגור","2026-12-12":"איירבנב ₪3,000 · בוקינג סגור"}};
-var VERSION = "1797778196";
+var VERSION = "1797778694";
 var DOW = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 var MON = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
 function pd(s){var a=s.split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]));}
@@ -551,6 +556,169 @@ check(true);
     updateBar();
   });
   $("clearSel").addEventListener("click",clearSel);
+
+  // ---- press-and-hold, then drag to select a range of dates on the same room row ----
+  // A quick swipe still scrolls natively: if the finger moves > 8px before the ~260ms hold, drag-select never starts.
+  (function(){
+    var table=document.getElementById("t"), wrap=document.getElementById("wrap");
+    var HOLD_MS=260, MOVE_PX=8, EDGE=48;
+    var st=null, suppressUntil=0, raf=0;
+
+    function cellOf(t){return t&&t.closest?t.closest("td[data-d]"):null;}
+    function rowOf(u){return table.querySelector('tbody tr[data-u="'+u+'"]');}
+    function addCell(u,d,label){var k=key(u,d);if(!SEL[k]){SEL[k]={u:u,d:d,label:label||u,k:k};selOrder.push(SEL[k]);}}
+    function removeKey(k){if(SEL[k]){delete SEL[k];selOrder=selOrder.filter(function(x){return x.k!==k;});}}
+
+    // Cell of the anchor row under viewport x (slight vertical drift is ignored because y is the row center).
+    function dateUnderX(x){
+      var row=st.row; if(!row||!row.isConnected){row=st.row=rowOf(st.u);}
+      if(!row)return null;
+      var wr=wrap.getBoundingClientRect(), lab=row.querySelector("th.lab");
+      var labL=lab?lab.getBoundingClientRect().left:wr.right;
+      var cx=Math.max(wr.left+2,Math.min(x,labL-2));
+      var el=document.elementFromPoint(cx,st.rowY);
+      var td=cellOf(el);
+      if(td&&td.getAttribute("data-u")===st.u)return td.getAttribute("data-d");
+      // fallback: nearest cell of the row by x
+      var tds=row.querySelectorAll("td[data-d]"),best=null,bd=Infinity;
+      for(var i=0;i<tds.length;i++){var r=tds[i].getBoundingClientRect();var dd=cx<r.left?r.left-cx:(cx>r.right?cx-r.right:0);if(dd<bd){bd=dd;best=tds[i];}}
+      return best?best.getAttribute("data-d"):null;
+    }
+    function applyRange(cur){
+      if(!cur)return;
+      st.cur=cur;
+      var lo=st.d<cur?st.d:cur, hi=st.d<cur?cur:st.d;
+      var row=st.row, tds=row.querySelectorAll("td[data-d]");
+      // rebuild: base selection (as it was when the drag started) + every date between anchor and current
+      SEL={};selOrder=st.base.map(function(x){SEL[x.k]=x;return x;});
+      for(var i=0;i<tds.length;i++){
+        var d=tds[i].getAttribute("data-d");
+        if(d>=lo&&d<=hi)addCell(st.u,d,st.label);
+      }
+      window.reapplySel();updateBar();
+    }
+    function startDrag(){
+      st.active=true;st.timer=0;
+      st.base=selOrder.slice();
+      st.row=rowOf(st.u);
+      var rr=st.row?st.row.getBoundingClientRect():st.cell.getBoundingClientRect();
+      st.rowY=(rr.top+rr.bottom)/2;
+      if(st.cell.isConnected)st.cell.classList.add("draganchor");
+      document.body.classList.add("dragsel");
+      try{if(navigator.vibrate)navigator.vibrate(15);}catch(e){}
+      // anchor: if it was selected -> remove mode for this drag; otherwise add mode
+      // Always add: previously selected cells are preserved, so several separate ranges can be built one after another.
+      st.mode="add";
+      applyRange(st.d);
+    }
+    function applyRemoveRange(cur){
+      if(!cur)return;
+      st.cur=cur;
+      var lo=st.d<cur?st.d:cur, hi=st.d<cur?cur:st.d;
+      SEL={};selOrder=st.base.filter(function(x){if(x.u===st.u&&x.d>=lo&&x.d<=hi)return false;SEL[x.k]=x;return true;});
+      window.reapplySel();updateBar();
+    }
+    function update(x){
+      st.x=x;
+      var cur=dateUnderX(x);
+      applyRange(cur);
+    }
+    function edgeSpeed(){
+      var wr=wrap.getBoundingClientRect();
+      var row=st.row, lab=row&&row.querySelector("th.lab");
+      var rightEdge=lab?lab.getBoundingClientRect().left:wr.right;
+      var x=st.x;
+      // RTL: future dates are to the left -> left edge scrolls forward (scrollLeft decreases)
+      if(x<wr.left+EDGE){var t=Math.min(1,(wr.left+EDGE-x)/EDGE);return -(3+13*t);}
+      if(x>rightEdge-EDGE){var t2=Math.min(1,(x-(rightEdge-EDGE))/EDGE);return 3+13*t2;}
+      return 0;
+    }
+    function tick(){
+      raf=0;
+      if(!st||!st.active)return;
+      var v=edgeSpeed();
+      if(v){
+        var before=wrap.scrollLeft;
+        wrap.scrollLeft=before+v;
+        if(wrap.scrollLeft!==before)update(st.x);
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    function endDrag(cancelled){
+      if(!st)return;
+      if(st.timer){clearTimeout(st.timer);st.timer=0;}
+      var wasActive=st.active;
+      if(raf){cancelAnimationFrame(raf);raf=0;}
+      if(wasActive){
+        var a=table.querySelector("td.draganchor");if(a)a.classList.remove("draganchor");
+        document.body.classList.remove("dragsel");
+        if(cancelled&&st.mode){ /* keep whatever is shown */ }
+        suppressUntil=Date.now()+800;
+      }
+      st=null;
+    }
+
+    table.addEventListener("touchstart",function(e){
+      if(e.touches.length!==1){if(st&&!st.active){clearTimeout(st.timer);st=null;}return;}
+      var td=cellOf(e.target); if(!td)return;
+      if(st)endDrag(true);
+      var t=e.touches[0];
+      st={kind:"touch",id:t.identifier,u:td.getAttribute("data-u"),d:td.getAttribute("data-d"),label:td.getAttribute("data-l")||"",cell:td,
+          x0:t.clientX,y0:t.clientY,x:t.clientX,active:false,moved:false,timer:0};
+      st.timer=setTimeout(function(){if(st&&!st.moved&&!st.active)startDrag();},HOLD_MS);
+    },{passive:true});
+
+    document.addEventListener("touchmove",function(e){
+      if(!st||st.kind!=="touch")return;
+      var t=null;for(var i=0;i<e.touches.length;i++){if(e.touches[i].identifier===st.id){t=e.touches[i];break;}}
+      if(!t)return;
+      if(st.active){
+        if(e.cancelable)e.preventDefault();
+        update(t.clientX);
+        if(!raf)raf=requestAnimationFrame(tick);
+        return;
+      }
+      var dx=t.clientX-st.x0,dy=t.clientY-st.y0;
+      if(Math.sqrt(dx*dx+dy*dy)>MOVE_PX){st.moved=true;if(st.timer){clearTimeout(st.timer);st.timer=0;}st=null;}
+    },{passive:false});
+
+    function touchDone(e){
+      if(!st||st.kind!=="touch")return;
+      // only end when our finger lifted
+      for(var i=0;i<e.touches.length;i++){if(e.touches[i].identifier===st.id)return;}
+      endDrag(e.type==="touchcancel");
+    }
+    document.addEventListener("touchend",touchDone,{passive:true});
+    document.addEventListener("touchcancel",touchDone,{passive:true});
+
+    // suppress the synthetic click after a drag-select so the release doesn't toggle a cell
+    table.addEventListener("click",function(e){
+      if(Date.now()<suppressUntil){suppressUntil=0;e.stopImmediatePropagation();e.preventDefault();}
+    },true);
+    table.addEventListener("contextmenu",function(e){if(cellOf(e.target))e.preventDefault();});
+
+    // ---- mouse (desktop): press and drag across cells selects the range; a plain click still toggles one cell ----
+    table.addEventListener("mousedown",function(e){
+      if(e.button!==0)return;
+      var td=cellOf(e.target); if(!td)return;
+      if(st)endDrag(true);
+      st={kind:"mouse",u:td.getAttribute("data-u"),d:td.getAttribute("data-d"),label:td.getAttribute("data-l")||"",cell:td,
+          x0:e.clientX,y0:e.clientY,x:e.clientX,active:false,moved:false,timer:0};
+    });
+    document.addEventListener("mousemove",function(e){
+      if(!st||st.kind!=="mouse")return;
+      if(!(e.buttons&1)){endDrag(false);return;}
+      if(!st.active){
+        var dx=e.clientX-st.x0,dy=e.clientY-st.y0;
+        if(Math.sqrt(dx*dx+dy*dy)<MOVE_PX)return;
+        startDrag();
+      }
+      e.preventDefault();
+      update(e.clientX);
+      if(!raf)raf=requestAnimationFrame(tick);
+    });
+    document.addEventListener("mouseup",function(e){if(st&&st.kind==="mouse")endDrag(false);});
+  })();
 
   // ---- grouping / summary ----
   function fmtD(d){return d.slice(8,10)+"."+d.slice(5,7);}
